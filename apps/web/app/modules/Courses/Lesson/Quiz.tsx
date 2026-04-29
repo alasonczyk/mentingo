@@ -1,12 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "@remix-run/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useSubmitQuiz, useRetakeQuiz, useQuizRetakeStatus } from "~/api/mutations";
 import { courseQueryOptions, lessonQueryOptions } from "~/api/queries";
 import { certificatesQueryOptions } from "~/api/queries/useCertificates";
+import { ACTIVE_EDITION_QUERY_KEY } from "~/api/queries/useActiveEdition";
 import { queryClient } from "~/api/queryClient";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
@@ -20,6 +21,7 @@ import {
 import { toast } from "~/components/ui/use-toast";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { PointsAnimation } from "~/modules/Motivingo/components/PointsAnimation";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 import { QuizContextProvider } from "../components/QuizContextProvider";
@@ -35,11 +37,19 @@ import {
 } from "./utils";
 
 import type { QuizForm } from "./types";
-import type { GetLessonByIdResponse } from "~/api/generated-api";
+import type { EvaluationQuizResponse, GetLessonByIdResponse } from "~/api/generated-api";
 
 type QuizProps = {
   lesson: GetLessonByIdResponse["data"];
   userId: string;
+};
+
+const getQuizPoints = (score: number) => {
+  if (score >= 90) return 500;
+  if (score >= 70) return 300;
+  if (score >= 50) return 200;
+  if (score >= 30) return 100;
+  return 0;
 };
 
 export const Quiz = ({ lesson, userId }: QuizProps) => {
@@ -48,6 +58,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
   const { isPreviewMode } = useCourseAccessProvider();
 
   const { language } = useLanguageStore();
+  const [animationPoints, setAnimationPoints] = useState<number | null>(null);
 
   const questions = useMemo(
     () =>
@@ -68,13 +79,23 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
   });
 
   const submitQuiz = useSubmitQuiz({
-    handleOnSuccess: async () => {
+    handleOnSuccess: async (response: EvaluationQuizResponse) => {
+      const score = response.data.data.score;
+      const points = getQuizPoints(score);
+
+      if (points > 0) {
+        setAnimationPoints(points);
+      }
+
       await Promise.all([
         queryClient.invalidateQueries(lessonQueryOptions(lesson.id, language, userId)),
         queryClient.invalidateQueries({ queryKey: ["lessonProgress", lesson.id] }),
         queryClient.invalidateQueries(certificatesQueryOptions({ userId })),
         queryClient.invalidateQueries({ queryKey: ["certificate", userId] }),
         queryClient.invalidateQueries(courseQueryOptions(courseSlug)),
+        queryClient.invalidateQueries({ queryKey: ACTIVE_EDITION_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ["motivingo", "points-history"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "motivingo"] }),
       ]);
     },
   });
@@ -114,6 +135,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
 
   return (
     <FormProvider {...methods}>
+      <PointsAnimation points={animationPoints} onComplete={() => setAnimationPoints(null)} />
       <QuizContextProvider
         isQuizFeedbackRedacted={lesson.isQuizFeedbackRedacted}
         isQuizSubmitted={isUserSubmittedAnswer}
@@ -200,7 +222,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
                 data-testid={LEARNING_HANDLES.QUIZ_SUBMIT_BUTTON}
                 type="submit"
                 className="flex items-center gap-x-2"
-                disabled={isUserSubmittedAnswer}
+                disabled={isUserSubmittedAnswer || submitQuiz.isPending}
               >
                 <span>{t("studentLessonView.button.submit")}</span>
                 <Icon name="ArrowRight" className="h-auto w-4" />

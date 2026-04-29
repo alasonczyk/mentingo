@@ -48,6 +48,7 @@ import { HealthModule } from "./health/health.module";
 import { IngestionModule } from "./ingestion/ingestion.module";
 import { IntegrationModule } from "./integration/integration.module";
 import { LessonModule } from "./lesson/lesson.module";
+import { MotivingoModule } from "./motivingo/motivingo.module";
 import { LocalizationModule } from "./localization/localization.module";
 import { LumaModule } from "./luma/luma.module";
 import { NewsModule } from "./news/news.module";
@@ -158,6 +159,7 @@ import type { RedisClient } from "src/redis";
     ActivityLogsModule,
     QAModule,
     NewsModule,
+    MotivingoModule,
     ArticlesModule,
     AnalyticsModule,
     SuperAdminModule,

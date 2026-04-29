@@ -46,6 +46,8 @@ export const routes: (
             id: "edit-article",
           });
           route("profile/:id", "modules/Profile/Profile.page.tsx");
+          route("motivingo", "modules/Motivingo/Motivingo.page.tsx");
+          route("forum", "modules/MotivingoForum/MotivingoForum.page.tsx");
         });
         route("course/:courseId/lesson", "modules/Courses/Lesson/Lesson.layout.tsx", () => {
           route(":lessonId", "modules/Courses/Lesson/Lesson.page.tsx");
@@ -74,6 +76,11 @@ export const routes: (
           route(
             "promotion-codes/:id",
             "modules/Admin/PromotionCodes/PromotionCodeDetails.page.tsx",
+          );
+          route("motivingo", "modules/Admin/Motivingo/MotivingoDashboard.page.tsx");
+          route(
+            "motivingo/editions/:editionId",
+            "modules/Admin/Motivingo/MotivingoEditionDetails.page.tsx",
           );
         });
         route("super-admin", "modules/SuperAdmin/SuperAdmin.layout.tsx", () => {

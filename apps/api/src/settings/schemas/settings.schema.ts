@@ -48,6 +48,7 @@ export const globalSettingsJSONSchema = Type.Object({
   articlesEnabled: Type.Boolean(),
   ageLimit: Type.Union(ALLOWED_AGE_LIMITS.map((age) => (!age ? Type.Null() : Type.Literal(age)))),
   loginPageFiles: Type.Array(Type.String()),
+  motivingoEnabled: Type.Boolean(),
 });
 
 export const studentSettingsJSONContentSchema = Type.Object({

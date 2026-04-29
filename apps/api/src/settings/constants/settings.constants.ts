@@ -40,6 +40,7 @@ export const DEFAULT_GLOBAL_SETTINGS = {
   primaryColor: null,
   contrastColor: null,
   loginPageFiles: [],
+  motivingoEnabled: false,
 };
 
 export const DEFAULT_STUDENT_SETTINGS = {

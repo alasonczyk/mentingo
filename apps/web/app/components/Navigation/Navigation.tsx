@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "~/api/queries";
 import { useConfigurationState } from "~/api/queries/admin/useConfigurationState";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
+import { useMotivingoStatus } from "~/api/queries/useMotivingoStatus";
 import { useStripeConfigured } from "~/api/queries/useStripeConfigured";
 import { matchesRequirement } from "~/common/permissions/permission.utils";
 import { Icon } from "~/components/Icon";
@@ -38,8 +39,8 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
   const { pathname } = useLocation();
   const [is2xlBreakpoint, setIs2xlBreakpoint] = useState(false);
   const { data: isStripeConfigured } = useStripeConfigured();
-
   const { data: globalSettings } = useGlobalSettings();
+  const { data: motivingoStatus } = useMotivingoStatus();
 
   const { data: user } = useCurrentUser();
 
@@ -72,6 +73,8 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
         globalSettings?.newsEnabled,
         globalSettings?.articlesEnabled,
         isStripeConfigured?.enabled,
+        motivingoStatus?.motivingoEnabled,
+        motivingoStatus?.hasActiveEdition,
       ),
     );
   }

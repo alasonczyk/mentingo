@@ -1434,3 +1434,177 @@ export const permissionUserRoles = pgTable(
     ),
   }),
 );
+
+// ─── Motivingo ────────────────────────────────────────────────────────────────
+
+export const motivingoPointActionEnum = pgEnum("motivingo_point_action", [
+  "course_completed",
+  "quiz_completed",
+]);
+
+export const motivingoRewardClaimStatusEnum = pgEnum("motivingo_reward_claim_status", [
+  "pending_decision",
+  "claimed",
+  "skipped",
+]);
+
+export const motivingoEditions = pgTable(
+  "motivingo_editions",
+  {
+    ...id,
+    ...timestamps,
+    name: text("name").notNull(),
+    startDate: timestamp("start_date", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    }).notNull(),
+    endDate: timestamp("end_date", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    }).notNull(),
+    tenantId,
+  },
+  (table) => ({
+    ...withTenantIdIndex("motivingo_editions")(table),
+    dateRangeIdx: index("motivingo_editions_tenant_start_end_idx").on(
+      table.tenantId,
+      table.startDate,
+      table.endDate,
+    ),
+  }),
+);
+
+export const motivingoRewards = pgTable(
+  "motivingo_rewards",
+  {
+    ...id,
+    ...timestamps,
+    editionId: uuid("edition_id")
+      .references(() => motivingoEditions.id, { onDelete: "cascade" })
+      .notNull(),
+    name: text("name").notNull(),
+    imageUrl: varchar("image_url", { length: 500 }),
+    pointsThreshold: integer("points_threshold").notNull(),
+    displayOrder: integer("display_order").notNull().default(0),
+    tenantId,
+  },
+  (table) => ({
+    ...withTenantIdIndex("motivingo_rewards")(table),
+    editionThresholdIdx: index("motivingo_rewards_edition_threshold_idx").on(
+      table.editionId,
+      table.pointsThreshold,
+    ),
+  }),
+);
+
+export const motivingoUserPoints = pgTable(
+  "motivingo_user_points",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    editionId: uuid("edition_id")
+      .references(() => motivingoEditions.id, { onDelete: "cascade" })
+      .notNull(),
+    totalPoints: integer("total_points").notNull().default(0),
+    tenantId,
+  },
+  (table) => ({
+    ...withTenantIdIndex("motivingo_user_points")(table),
+    userEditionUniqueIdx: uniqueIndex("motivingo_user_points_user_edition_unique").on(
+      table.userId,
+      table.editionId,
+    ),
+  }),
+);
+
+export const motivingoPointTransactions = pgTable(
+  "motivingo_point_transactions",
+  {
+    id: uuid("id")
+      .default(sql`gen_random_uuid()`)
+      .primaryKey(),
+    createdAt: timestamp("created_at", {
+      mode: "string",
+      withTimezone: true,
+      precision: 3,
+    })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    editionId: uuid("edition_id")
+      .references(() => motivingoEditions.id, { onDelete: "cascade" })
+      .notNull(),
+    action: motivingoPointActionEnum("action").notNull(),
+    points: integer("points").notNull(),
+    sourceId: uuid("source_id").notNull(),
+    sourceTitle: text("source_title").notNull(),
+    metadata: jsonb("metadata").notNull().default({}),
+    tenantId,
+  },
+  (table) => ({
+    ...withTenantIdIndex("motivingo_point_transactions")(table),
+    editionCreatedAtIdx: index("motivingo_point_transactions_edition_created_at_idx").on(
+      table.editionId,
+      table.createdAt,
+    ),
+    idempotencyUniqueIdx: uniqueIndex(
+      "motivingo_point_transactions_user_edition_action_source_unique",
+    ).on(table.userId, table.editionId, table.action, table.sourceId),
+  }),
+);
+
+export const motivingoRewardClaims = pgTable(
+  "motivingo_reward_claims",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    editionId: uuid("edition_id")
+      .references(() => motivingoEditions.id, { onDelete: "cascade" })
+      .notNull(),
+    rewardId: uuid("reward_id")
+      .references(() => motivingoRewards.id, { onDelete: "cascade" })
+      .notNull(),
+    status: motivingoRewardClaimStatusEnum("status").notNull(),
+    tenantId,
+  },
+  (table) => ({
+    ...withTenantIdIndex("motivingo_reward_claims")(table),
+    userRewardUniqueIdx: uniqueIndex("motivingo_reward_claims_user_reward_unique").on(
+      table.userId,
+      table.rewardId,
+    ),
+  }),
+);
+
+export const motivingoForumComments = pgTable(
+  "motivingo_forum_comments",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    transactionId: uuid("transaction_id")
+      .references(() => motivingoPointTransactions.id, { onDelete: "cascade" })
+      .notNull(),
+    content: text("content").notNull(),
+    tenantId,
+  },
+  (table) => ({
+    ...withTenantIdIndex("motivingo_forum_comments")(table),
+    transactionCreatedAtIdx: index("motivingo_forum_comments_transaction_created_at_idx").on(
+      table.transactionId,
+      table.createdAt,
+    ),
+  }),
+);

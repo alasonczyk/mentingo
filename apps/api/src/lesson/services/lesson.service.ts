@@ -12,7 +12,7 @@ import {
   type PermissionKey,
   type SupportedLanguages,
 } from "@repo/shared";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { isNumber } from "lodash";
 
 import { AiService } from "src/ai/services/ai.service";
@@ -27,6 +27,7 @@ import { FILE_DELIVERY_TYPE } from "src/file/types/file-delivery.type";
 import { streamFileToResponse } from "src/file/utils/streamFileToResponse";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
+import { MotivingoPointsService } from "src/motivingo/services/motivingo-points.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { PermissionsService } from "src/permissions/permissions.service";
 import { QuestionRepository } from "src/questions/question.repository";
@@ -70,6 +71,7 @@ export class LessonService {
     private readonly outboxPublisher: OutboxPublisher,
     private readonly localizationService: LocalizationService,
     private readonly permissionsService: PermissionsService,
+    private readonly motivingoPointsService: MotivingoPointsService,
   ) {}
 
   async getLessonById(
@@ -291,12 +293,12 @@ export class LessonService {
       userId,
     );
 
+    if (!accessCourseLessonWithDetails.isAssigned && !accessCourseLessonWithDetails.isFreemium)
+      throw new UnauthorizedException("You don't have assignment to this lesson");
+
     if (accessCourseLessonWithDetails.lessonIsCompleted) {
       throw new ConflictException("You have already answered this quiz");
     }
-
-    if (!accessCourseLessonWithDetails.isAssigned && !accessCourseLessonWithDetails.isFreemium)
-      throw new UnauthorizedException("You don't have assignment to this lesson");
 
     const quizSettings = await this.lessonRepository.getLessonSettings(studentQuizAnswers.lessonId);
 
@@ -375,6 +377,14 @@ export class LessonService {
           trx,
         );
 
+        const lessonTitle = await this.getLessonTitle(studentQuizAnswers.lessonId);
+        await this.motivingoPointsService.awardQuizCompletion(
+          userId,
+          studentQuizAnswers.lessonId,
+          lessonTitle,
+          quizScore,
+        );
+
         return {
           correctAnswerCount: evaluationResult.correctAnswerCount,
           wrongAnswerCount: evaluationResult.wrongAnswerCount,
@@ -390,6 +400,15 @@ export class LessonService {
         );
       }
     });
+  }
+
+  private async getLessonTitle(lessonId: UUIDType): Promise<string> {
+    const [lesson] = await this.db
+      .select({ title: sql<string>`${lessons.title}->>'en'` })
+      .from(lessons)
+      .where(eq(lessons.id, lessonId));
+
+    return lesson?.title ?? lessonId;
   }
 
   async deleteStudentQuizAnswers(lessonId: UUIDType, currentUser: CurrentUserType): Promise<void> {

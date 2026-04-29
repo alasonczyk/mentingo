@@ -6,9 +6,10 @@ import { useToast } from "~/components/ui/use-toast";
 import { ApiClient } from "../api-client";
 
 import type { EvaluationQuizBody } from "../generated-api";
+import type { EvaluationQuizResponse } from "../generated-api";
 
 type SubmitQuizProps = {
-  handleOnSuccess: () => Promise<void> | void;
+  handleOnSuccess: (data: EvaluationQuizResponse) => Promise<void> | void;
 };
 
 type Answer = EvaluationQuizBody;
@@ -22,8 +23,8 @@ export function useSubmitQuiz({ handleOnSuccess }: SubmitQuizProps) {
 
       return response.data;
     },
-    onSuccess: async () => {
-      await handleOnSuccess();
+    onSuccess: async (data) => {
+      await handleOnSuccess(data);
     },
     onError: (error) => {
       if (error instanceof AxiosError) {

@@ -127,4 +127,18 @@ export const routeAccessConfig = createRouteConfig({
   "super-admin/*": {
     allOf: [PERMISSIONS.TENANT_MANAGE],
   },
+
+  // Motivingo
+  motivingo: {
+    allOf: [PERMISSIONS.MOTIVINGO_READ],
+  },
+  forum: {
+    allOf: [PERMISSIONS.MOTIVINGO_FORUM_READ],
+  },
+  "admin/motivingo": {
+    allOf: [PERMISSIONS.MOTIVINGO_MANAGE],
+  },
+  "admin/motivingo/*": {
+    allOf: [PERMISSIONS.MOTIVINGO_MANAGE],
+  },
 });
