@@ -44,6 +44,8 @@ export const getNavigationConfig = (
   isNewsEnabled = false,
   isArticlesEnabled = false,
   isStripeConfigured = false,
+  isMotivingoEnabled = false,
+  hasActiveMotivingoEdition = false,
 ): NavigationGroups[] => {
   const isAnyContentFeatureEnabled = isQAEnabled || isNewsEnabled || isArticlesEnabled;
 
@@ -128,6 +130,33 @@ export const getNavigationConfig = (
           },
         ] satisfies NavigationGroups[])
       : []),
+    ...(isMotivingoEnabled
+      ? ([
+          {
+            title: t("navigationSideBar.motivingo"),
+            isExpandable: false,
+            restrictedAccessRequirement: {
+              anyOf: [PERMISSIONS.MOTIVINGO_READ, PERMISSIONS.MOTIVINGO_FORUM_READ],
+            },
+            items: [
+              ...(hasActiveMotivingoEdition
+                ? ([
+                    {
+                      label: t("navigationSideBar.motivingo"),
+                      path: "motivingo",
+                      iconName: "CertificateTrophy",
+                    },
+                  ] as NavigationItem[])
+                : []),
+              {
+                label: t("navigationSideBar.forum"),
+                path: "forum",
+                iconName: "Quiz",
+              },
+            ],
+          },
+        ] satisfies NavigationGroups[])
+      : []),
     {
       title: t("navigationSideBar.manage"),
       icon: "Manage",
@@ -139,6 +168,7 @@ export const getNavigationConfig = (
           PERMISSIONS.GROUP_MANAGE,
           PERMISSIONS.CATEGORY_MANAGE,
           PERMISSIONS.BILLING_MANAGE,
+          PERMISSIONS.MOTIVINGO_MANAGE,
         ],
       },
       items: [
@@ -163,17 +193,22 @@ export const getNavigationConfig = (
         ...(isStripeConfigured
           ? [
               {
-                label: t("navigationSideBar.promotionCodes", "Promotion Codes"),
+                label: t("navigationSideBar.promotionCodes"),
                 path: "admin/promotion-codes",
                 iconName: "HandCoins",
                 testId: NAVIGATION_HANDLES.PROMOTION_CODES_LINK,
               } as NavigationItem,
             ]
           : []),
+        {
+          label: t("navigationSideBar.motivingo"),
+          path: "admin/motivingo",
+          iconName: "CertificateTrophy",
+        },
       ],
     },
     {
-      title: t("navigationSideBar.superAdmin", "Super Admin"),
+      title: t("navigationSideBar.superAdmin"),
       icon: "Admin",
       isExpandable: false,
       testId: NAVIGATION_HANDLES.SUPER_ADMIN_GROUP,
@@ -183,7 +218,7 @@ export const getNavigationConfig = (
       restrictedManagingTenantAdmin: true,
       items: [
         {
-          label: t("navigationSideBar.tenants", "Tenants"),
+          label: t("navigationSideBar.tenants"),
           path: "super-admin/tenants",
           iconName: "Admin",
           testId: NAVIGATION_HANDLES.TENANTS_LINK,

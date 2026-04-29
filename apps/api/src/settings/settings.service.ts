@@ -1696,4 +1696,20 @@ export class SettingsService {
   private normalizeEtag(value: string): string {
     return value.replace(/^W\//, "").trim();
   }
+
+  public async updateGlobalMotivingo(enabled: boolean): Promise<void> {
+    await this.db
+      .update(settings)
+      .set({
+        settings: sql`
+          jsonb_set(
+            settings.settings,
+            '{motivingoEnabled}',
+            to_jsonb(${enabled}::boolean),
+            true
+          )
+        `,
+      })
+      .where(isNull(settings.userId));
+  }
 }

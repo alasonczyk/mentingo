@@ -214,10 +214,16 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "float-up": {
+          "0%": { opacity: "1", transform: "translateY(0) scale(1)" },
+          "80%": { opacity: "0.8", transform: "translateY(-80px) scale(1.2)" },
+          "100%": { opacity: "0", transform: "translateY(-120px) scale(0.8)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "float-up": "float-up 1.2s ease-out forwards",
       },
     },
   },

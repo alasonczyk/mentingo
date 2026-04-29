@@ -6346,6 +6346,414 @@
         }
       }
     },
+    "/api/motivingo/settings": {
+      "get": {
+        "operationId": "MotivingoAdminController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "MotivingoAdminController_toggleMotivingo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToggleMotivingoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/motivingo/editions": {
+      "get": {
+        "operationId": "MotivingoAdminController_getEditions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "MotivingoAdminController_createEdition",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEditionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/editions/{editionId}": {
+      "get": {
+        "operationId": "MotivingoAdminController_getEdition",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "MotivingoAdminController_updateEdition",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "MotivingoAdminController_deleteEdition",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/editions/{editionId}/rewards": {
+      "get": {
+        "operationId": "MotivingoAdminController_getRewards",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "MotivingoAdminController_createReward",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/editions/{editionId}/points-history": {
+      "get": {
+        "operationId": "MotivingoAdminController_getPointsHistory",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/editions/{editionId}/rewards/{rewardId}": {
+      "patch": {
+        "operationId": "MotivingoAdminController_updateReward",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rewardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "MotivingoAdminController_deleteReward",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rewardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/editions/{editionId}/rewards/{rewardId}/image": {
+      "post": {
+        "operationId": "MotivingoAdminController_uploadRewardImage",
+        "parameters": [
+          {
+            "name": "editionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rewardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/status": {
+      "get": {
+        "operationId": "MotivingoUserController_getStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/active-edition": {
+      "get": {
+        "operationId": "MotivingoUserController_getActiveEdition",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/me/points": {
+      "get": {
+        "operationId": "MotivingoUserController_getMyPoints",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/me/rewards": {
+      "get": {
+        "operationId": "MotivingoUserController_getMyRewards",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/me/rewards/{rewardId}/claim": {
+      "post": {
+        "operationId": "MotivingoUserController_claimReward",
+        "parameters": [
+          {
+            "name": "rewardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/me/rewards/{rewardId}/skip": {
+      "post": {
+        "operationId": "MotivingoUserController_skipReward",
+        "parameters": [
+          {
+            "name": "rewardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/forum": {
+      "get": {
+        "operationId": "MotivingoForumController_getFeed",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/motivingo/forum/{transactionId}/comments": {
+      "get": {
+        "operationId": "MotivingoForumController_getComments",
+        "parameters": [
+          {
+            "name": "transactionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "MotivingoForumController_addComment",
+        "parameters": [
+          {
+            "name": "transactionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/chapter": {
       "get": {
         "operationId": "ChapterController_getChapterWithLesson",
@@ -10789,6 +11197,22 @@
                     {
                       "const": "course.ai_generation",
                       "type": "string"
+                    },
+                    {
+                      "const": "motivingo.read",
+                      "type": "string"
+                    },
+                    {
+                      "const": "motivingo.manage",
+                      "type": "string"
+                    },
+                    {
+                      "const": "motivingo_forum.read",
+                      "type": "string"
+                    },
+                    {
+                      "const": "motivingo_forum.comment",
+                      "type": "string"
                     }
                   ]
                 }
@@ -11584,6 +12008,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "motivingoEnabled": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -11607,7 +12034,8 @@
               "unregisteredUserArticlesAccessibility",
               "articlesEnabled",
               "ageLimit",
-              "loginPageFiles"
+              "loginPageFiles",
+              "motivingoEnabled"
             ]
           }
         },
@@ -12340,6 +12768,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "motivingoEnabled": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -12363,7 +12794,8 @@
               "unregisteredUserArticlesAccessibility",
               "articlesEnabled",
               "ageLimit",
-              "loginPageFiles"
+              "loginPageFiles",
+              "motivingoEnabled"
             ]
           }
         },
@@ -12568,6 +13000,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "motivingoEnabled": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -12591,7 +13026,8 @@
               "unregisteredUserArticlesAccessibility",
               "articlesEnabled",
               "ageLimit",
-              "loginPageFiles"
+              "loginPageFiles",
+              "motivingoEnabled"
             ]
           }
         },
@@ -12796,6 +13232,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "motivingoEnabled": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -12819,7 +13258,8 @@
               "unregisteredUserArticlesAccessibility",
               "articlesEnabled",
               "ageLimit",
-              "loginPageFiles"
+              "loginPageFiles",
+              "motivingoEnabled"
             ]
           }
         },
@@ -13179,6 +13619,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "motivingoEnabled": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -13202,7 +13645,8 @@
               "unregisteredUserArticlesAccessibility",
               "articlesEnabled",
               "ageLimit",
-              "loginPageFiles"
+              "loginPageFiles",
+              "motivingoEnabled"
             ]
           }
         },
@@ -24238,6 +24682,67 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "GetSettingsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "motivingoEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "motivingoEnabled"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ToggleMotivingoResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "motivingoEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "motivingoEnabled"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateEditionBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "maxLength": 255,
+            "type": "string"
+          },
+          "startDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "endDate": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "startDate",
+          "endDate"
         ]
       },
       "GetChapterWithLessonResponse": {
